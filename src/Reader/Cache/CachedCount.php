@@ -9,15 +9,14 @@ use Countable;
 final class CachedCount
 {
     /**
-     * @psalm-var non-negative-int|null
+     * @var non-negative-int|null
      */
     private ?int $count = null;
 
     public function __construct(private ?Countable $collection) {}
 
     /**
-     * @psalm-internal Yiisoft\Data\Cycle\Reader
-     * @psalm-return non-negative-int
+     * @return non-negative-int
      */
     public function getCount(): int
     {
@@ -25,16 +24,17 @@ final class CachedCount
     }
 
     /**
-     * @psalm-return non-negative-int
+     * @return non-negative-int
      */
     private function cacheCount(): int
     {
-        /**
-         * @psalm-suppress PossiblyNullReference
-         * @psalm-var non-negative-int
-         */
-        $this->count = $this->collection->count();
+        /** @var Countable $collection The collection is set until the count is cached. */
+        $collection = $this->collection;
+        /** @var non-negative-int $count */
+        $count = $collection->count();
+        $this->count = $count;
         $this->collection = null;
-        return $this->count;
+
+        return $count;
     }
 }

@@ -8,8 +8,14 @@ use Generator;
 
 final class CachedCollection
 {
+    /**
+     * @var iterable<array-key, mixed>|null
+     */
     private ?iterable $collection = null;
 
+    /**
+     * @param iterable<array-key, mixed> $collection
+     */
     public function setCollection(iterable $collection): void
     {
         $this->collection = $collection;
@@ -21,13 +27,16 @@ final class CachedCollection
     }
 
     /**
-     * @psalm-ignore-nullable-return
+     * @return iterable<array-key, mixed>|null
      */
     public function getCollection(): ?iterable
     {
         return $this->collection;
     }
 
+    /**
+     * @return Generator<array-key, mixed>
+     */
     public function getGenerator(): Generator
     {
         if ($this->collection !== null) {

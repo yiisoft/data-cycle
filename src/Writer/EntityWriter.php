@@ -13,6 +13,8 @@ final class EntityWriter implements DataWriterInterface
     public function __construct(private EntityManagerInterface $entityManager) {}
 
     /**
+     * @param iterable<object> $items
+     *
      * @throws Throwable
      */
     public function write(iterable $items): void
@@ -23,6 +25,9 @@ final class EntityWriter implements DataWriterInterface
         $this->entityManager->run();
     }
 
+    /**
+     * @param iterable<object> $items
+     */
     public function delete(iterable $items): void
     {
         foreach ($items as $entity) {

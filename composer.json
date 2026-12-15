@@ -30,7 +30,7 @@
         }
     ],
     "require": {
-        "php": "8.1 - 8.5",
+        "php": "8.1 - 8.6",
         "cycle/database": "^2.11",
         "cycle/orm": "^2.9",
         "yiisoft/data": "^2.0"
@@ -38,11 +38,11 @@
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.92.5",
         "infection/infection": "^0.29.8 || ^0.35.8",
+        "phpstan/phpstan": "^2.4",
         "phpunit/phpunit": "^10.5",
         "rector/rector": "^2.1.5",
         "shipmonk/composer-dependency-analyser": "^1.8",
         "spatie/phpunit-watcher": "^1.24",
-        "vimeo/psalm": "^5.26.1 || ^6.14.1",
         "vlucas/phpdotenv": "^5.6"
     },
     "autoload": {
@@ -68,6 +68,7 @@
     },
     "scripts": {
         "dependency-analyser": "composer-dependency-analyser",
+        "phpstan": "phpstan",
         "test": "phpunit --testdox --no-interaction",
         "test-watch": "phpunit-watcher watch"
     }

@@ -27,7 +27,7 @@ jobs:
       os: >-
         ['ubuntu-latest']
       php: >-
-        ['8.5']
+        ['8.6']
       min-covered-msi: 91
       infection-args: --ignore-msi-with-no-mutations
     secrets:

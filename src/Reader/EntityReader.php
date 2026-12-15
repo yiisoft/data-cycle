@@ -19,8 +19,8 @@ use Yiisoft\Data\Reader\Sort;
 use Yiisoft\Data\Cycle\Reader\Cache\CachedCollection;
 use Yiisoft\Data\Cycle\Reader\Cache\CachedCount;
 
-use function array_key_exists;
 use function is_int;
+use function array_key_exists;
 
 use const SORT_DESC;
 
@@ -32,9 +32,12 @@ use const SORT_DESC;
  */
 final class EntityReader implements DataReaderInterface
 {
+    /**
+     * @var Select<object>|(SelectQuery&iterable<array-key, array|object>)
+     */
     private Select|SelectQuery $query;
     /**
-     * @psalm-var non-negative-int|null
+     * @var non-negative-int|null
      */
     private ?int $limit = null;
     private int $offset = 0;
@@ -44,11 +47,12 @@ final class EntityReader implements DataReaderInterface
     private CachedCollection $itemsCache;
     private CachedCollection $oneItemCache;
     /**
-     * @psalm-var array<class-string, QueryBuilderFilterHandler> $handlers
+     * @var array<class-string, QueryBuilderFilterHandler>
      */
     private array $filterHandlers = [];
 
     /**
+     * @param Select<object>|(SelectQuery&iterable<array-key, array|object>) $query
      * @param QueryBuilderFilterHandler[] $extraFilterHandlers
      **/
     public function __construct(Select|SelectQuery $query, array $extraFilterHandlers = [])
@@ -57,11 +61,9 @@ final class EntityReader implements DataReaderInterface
         $this->countCache = new CachedCount($this->query);
         $this->itemsCache = new CachedCollection();
         $this->oneItemCache = new CachedCollection();
-        /**
-         * @psalm-suppress InternalMethod There is no other way to get driver for SelectQuery.
-         * @psalm-suppress UndefinedMagicMethod The magic method is not defined in annotations.
-         */
-        $likeHandler = LikeHandlerFactory::getLikeHandler($this->query->getDriver()?->getType() ?? 'SQLite');
+        /** @var SelectQuery&iterable<array-key, array|object> $query The `Select` proxy passes unknown calls, including `getDriver()`, to its builder. */
+        $query = $this->query;
+        $likeHandler = LikeHandlerFactory::getLikeHandler($query->getDriver()?->getType() ?? 'SQLite');
         $this->setFilterHandlers(
             new FilterHandler\AllHandler(),
             new FilterHandler\NoneHandler(),
@@ -89,11 +91,9 @@ final class EntityReader implements DataReaderInterface
     }
 
     /**
-     * @psalm-mutation-free
      */
     public function withLimit(?int $limit): static
     {
-        /** @psalm-suppress DocblockTypeContradiction */
         if ($limit < 0) {
             throw new InvalidArgumentException('$limit must not be less than 0.');
         }
@@ -106,7 +106,6 @@ final class EntityReader implements DataReaderInterface
     }
 
     /**
-     * @psalm-mutation-free
      */
     public function withOffset(int $offset): static
     {
@@ -119,7 +118,6 @@ final class EntityReader implements DataReaderInterface
     }
 
     /**
-     * @psalm-mutation-free
      */
     public function withSort(?Sort $sort): static
     {
@@ -133,7 +131,6 @@ final class EntityReader implements DataReaderInterface
     }
 
     /**
-     * @psalm-mutation-free
      */
     public function withFilter(FilterInterface $filter): static
     {
@@ -142,7 +139,6 @@ final class EntityReader implements DataReaderInterface
             $new->filter = $filter;
             $new->itemsCache = new CachedCollection();
             $new->oneItemCache = new CachedCollection();
-            /** @psalm-suppress ImpureMethodCall */
             $new->resetCountCache();
         }
         return $new;
@@ -159,7 +155,11 @@ final class EntityReader implements DataReaderInterface
             $query = $this->buildSelectQuery();
             $this->itemsCache->setCollection($query->fetchAll());
         }
-        return $this->itemsCache->getCollection();
+
+        /** @var iterable<TKey, TValue> $collection */
+        $collection = $this->itemsCache->getCollection();
+
+        return $collection;
     }
 
     public function readOne(): array|object|null
@@ -173,7 +173,10 @@ final class EntityReader implements DataReaderInterface
             $this->oneItemCache->setCollection($item === null ? [] : [$item]);
         }
 
-        return $this->oneItemCache->getGenerator()->current();
+        /** @var TValue|null $item */
+        $item = $this->oneItemCache->getGenerator()->current();
+
+        return $item;
     }
 
     /**
@@ -214,6 +217,9 @@ final class EntityReader implements DataReaderInterface
         $this->filterHandlers = array_merge($this->filterHandlers, $handlers);
     }
 
+    /**
+     * @return Select<object>|(SelectQuery&iterable<array-key, array|object>)
+     */
     private function buildSelectQuery(): SelectQuery|Select
     {
         $newQuery = clone $this->query;
@@ -238,6 +244,7 @@ final class EntityReader implements DataReaderInterface
             if (!array_key_exists($filter::class, $this->filterHandlers)) {
                 throw new NotSupportedFilterException($filter::class);
             }
+            /** @var QueryBuilderFilterHandler $handler */
             $handler = $this->filterHandlers[$filter::class];
             $select->where(...$handler->getAsWhereArguments($filter, $this->filterHandlers));
         };
@@ -251,6 +258,11 @@ final class EntityReader implements DataReaderInterface
         $this->countCache = new CachedCount($newQuery);
     }
 
+    /**
+     * @param array<string, int> $criteria
+     *
+     * @return array<string, string>
+     */
     private function normalizeSortingCriteria(array $criteria): array
     {
         foreach ($criteria as $field => $direction) {
