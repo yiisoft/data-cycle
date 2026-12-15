@@ -11,6 +11,9 @@ use Yiisoft\Data\Reader\Filter\LikeMode;
 
 abstract class BaseLikeHandler implements QueryBuilderFilterHandler
 {
+    /**
+     * @var array<string, string>
+     */
     protected array $escapingReplacements = [
         '%' => '\%',
         '_' => '\_',

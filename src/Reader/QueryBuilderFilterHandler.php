@@ -15,12 +15,14 @@ interface QueryBuilderFilterHandler
      *
      * @return string The filter class name.
      *
-     * @psalm-return class-string
+     * @return class-string
      */
     public function getFilterClass(): string;
 
     /**
-     * @psalm-param array<class-string, QueryBuilderFilterHandler> $handlers
+     * @param array<class-string, QueryBuilderFilterHandler> $handlers
+     *
+     * @return array<mixed> The arguments for the `where()` method of the query builder.
      */
     public function getAsWhereArguments(FilterInterface $filter, array $handlers): array;
 }
